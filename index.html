@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Vibe Sentinel • Vibe Jam 2026</title>
+  <script async src="https://vibej.am/2026/widget.js"></script>
+  <script src="https://vibej.am/2026/portal/sample.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+
+    :root      { --acc:#55ff99; --acc2:#bbffcc; --gold:#ffee88; --glow:#44ff88; --bg:#0b1a0b; --bg2:#142814; }
+    body.lvl2  { --acc:#cc88ff; --acc2:#eeddff; --gold:#ffcc88; --glow:#cc55ff; --bg:#120a1e; --bg2:#1e1030; }
+    body.lvl3  { --acc:#ff7755; --acc2:#ffccaa; --gold:#ffee44; --glow:#ff5522; --bg:#1a0808; --bg2:#2e1010; }
+    body.lvl4  { --acc:#44ddff; --acc2:#aaeeff; --gold:#ffee88; --glow:#22aaff; --bg:#040c14; --bg2:#081828; }
+    body.lvl5  { --acc:#55ffee; --acc2:#bbffee; --gold:#ffee88; --glow:#00ffee; --bg:#041818; --bg2:#082828; }
+    body.lvl6  { --acc:#bbbbbb; --acc2:#dddddd; --gold:#ffee88; --glow:#999999; --bg:#0a0a0a; --bg2:#141414; }
+    body.lvl7  { --acc:#ffee22; --acc2:#fff8aa; --gold:#ffee22; --glow:#ffdd00; --bg:#141002; --bg2:#221c04; }
+    body.lvl8  { --acc:#ff2255; --acc2:#ffaacc; --gold:#ff9944; --glow:#ff0033; --bg:#160004; --bg2:#280008; }
+    body.lvl9  { --acc:#dd44ff; --acc2:#f0ccff; --gold:#ffee88; --glow:#cc00ff; --bg:#0a000e; --bg2:#160018; }
+    body.lvl10 { --acc:#ffdd00; --acc2:#fff8aa; --gold:#ffdd00; --glow:#ffcc00; --bg:#100a00; --bg2:#1e1400; }
+   
+    #loopBadge {
+      position:fixed; top:8px; left:50%; transform:translateX(-50%);
+      background:rgba(255,221,0,0.15); border:1px solid rgba(255,221,0,0.5);
+      border-radius:8px; padding:4px 14px; z-index:300;
+      font-family:'VT323',monospace; font-size:18px; color:#ffdd00;
+      display:none; letter-spacing:1px;
+      box-shadow:0 0 16px rgba(255,221,0,0.3);
+    }
+   
+    #hsDisplay {
+      font-family:'VT323',monospace; font-size:20px;
+      color:#ffee22; margin-top:6px; letter-spacing:1px;
+    }
+
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+    html, body {
+      height:100%; background:var(--bg);
+      font-family:'Share Tech Mono',monospace;
+      color:var(--acc2); overflow:hidden;
+      transition:background 0.7s;
+    }
+
+    
+    #layout {
+      display:flex; height:100vh; width:100vw;
+      align-items:center; justify-content:center;
+      gap:0;
+    }
+
+
+    #leftPanel {
+      width:200px; flex-shrink:0; padding:16px 14px;
+      display:flex; flex-direction:column; gap:12px;
+      background:rgba(0,0,0,0.55);
+      border-right:1px solid rgba(255,255,255,0.07);
+      height:100%; justify-content:center;
+    }
+    .panel-title {
+      font-family:'VT323',monospace; font-size:17px;
+      color:var(--acc); letter-spacing:2px; text-transform:uppercase;
+      border-bottom:1px solid rgba(255,255,255,0.2); padding-bottom:6px;
+      margin-bottom:2px; text-shadow:0 0 8px var(--glow);
+    }
+    .ctrl-row {
+      display:flex; align-items:flex-start; gap:8px;
+      font-size:12px; line-height:1.6; color:rgba(255,255,255,0.78);
+    }
+    .key {
+      background:rgba(255,255,255,0.12); border:1px solid rgba(255,255,255,0.28);
+      border-radius:4px; padding:1px 7px;
+      font-family:'VT323',monospace; font-size:15px; color:var(--acc);
+      white-space:nowrap; flex-shrink:0;
+    }
+    .legend-row {
+      display:flex; align-items:center; gap:7px;
+      font-size:12px; color:rgba(255,255,255,0.7);
+    }
+    .dot {
+      width:14px; height:14px; border-radius:50%;
+      flex-shrink:0; border:1px solid rgba(255,255,255,0.2);
+    }
+
+  
+    #canvasWrap {
+      flex:1; display:flex; align-items:center; justify-content:center;
+      height:100%; overflow:hidden; position:relative;
+    }
+    #canvasWrap canvas { display:block; image-rendering:pixelated; }
+
+
+    #rightPanel {
+      width:180px; flex-shrink:0; padding:16px 14px;
+      display:flex; flex-direction:column; gap:10px;
+      background:rgba(0,0,0,0.55);
+      border-left:1px solid rgba(255,255,255,0.12);
+      height:100%; justify-content:flex-start; padding-top:24px;
+    }
+    .stat-block { display:flex; flex-direction:column; gap:4px; }
+    .stat-label {
+      font-size:12px; letter-spacing:2.5px; text-transform:uppercase;
+      color:rgba(255,255,255,0.8); font-weight:600;
+    }
+    .stat-val {
+      font-family:'VT323',monospace; font-size:30px; line-height:1;
+      color:var(--acc); text-shadow:0 0 14px var(--glow);
+      transition:color 0.4s;
+    }
+    .stat-val.danger { color:#ff2222; animation:blink 0.45s infinite; }
+    @keyframes blink { 50%{opacity:0.25} }
+
+
+    .hp-bar-wrap {
+      height:7px; background:rgba(255,255,255,0.12);
+      border-radius:3px; overflow:hidden; margin-top:2px;
+    }
+    #hpBar {
+      height:100%; background:var(--glow);
+      border-radius:3px; transition:width 0.25s, background 0.4s;
+    }
+
+
+    #overlayParticles {
+      position:fixed; inset:0; pointer-events:none;
+      z-index:1100;  
+    }
+
+
+    #levelDots {
+      display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;
+    }
+    .ldot {
+      width:12px; height:12px; border-radius:2px;
+      background:rgba(255,255,255,0.12);
+      border:1px solid rgba(255,255,255,0.18);
+      transition:all 0.3s;
+    }
+    .ldot.done { background:var(--acc); box-shadow:0 0 6px var(--glow); }
+    .ldot.curr { background:var(--gold); box-shadow:0 0 8px var(--gold); animation:pulsedot 1s infinite; }
+    @keyframes pulsedot { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+
+    #badgeStrip {
+      display:flex; flex-wrap:wrap; gap:5px; margin-top:4px;
+    }
+    .bpip {
+      font-size:18px; line-height:1;
+      filter:drop-shadow(0 0 4px var(--gold));
+      animation:pipIn 0.3s ease;
+    }
+    @keyframes pipIn { from{opacity:0;transform:scale(0)} to{opacity:1;transform:scale(1)} }
+
+  
+    #message {
+      position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+      background:rgba(0,0,0,0.88); border:1px solid var(--acc);
+      padding:9px 26px; border-radius:8px;
+      font-family:'VT323',monospace; font-size:22px; color:var(--acc2);
+      box-shadow:0 0 24px var(--glow);
+      display:none; text-align:center; white-space:nowrap;
+      z-index:500; pointer-events:none;
+      animation:msgIn 0.16s ease; transition:border-color 0.5s;
+    }
+    @keyframes msgIn { from{opacity:0;transform:translateX(-50%) translateY(6px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+   
+    .dmg-num {
+      position:fixed; font-family:'VT323',monospace; font-size:22px;
+      font-weight:bold; pointer-events:none; z-index:800;
+      animation:dmgFloat 0.85s ease forwards;
+    }
+    @keyframes dmgFloat { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-36px) scale(0.8)} }
+
+
+    .overlay {
+      position:fixed; inset:0; z-index:1000;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(0,0,0,0.92); backdrop-filter:blur(5px);
+    }
+    .modal {
+      background:var(--bg2); border:2px solid var(--acc);
+      border-radius:14px; max-width:580px; width:92%;
+      padding:26px 32px; max-height:90vh; overflow-y:auto;
+      box-shadow:0 0 60px var(--glow);
+      animation:modalIn 0.25s ease; transition:border-color 0.6s, box-shadow 0.6s;
+    }
+    @keyframes modalIn { from{opacity:0;transform:scale(0.93)} to{opacity:1;transform:scale(1)} }
+
+    
+    .game-logo {
+      display:flex; align-items:center; gap:12px; margin-bottom:8px;
+    }
+    .logo-icon { font-size:48px; }
+    .logo-text { font-family:'VT323',monospace; font-size:52px; color:var(--gold); text-shadow:0 0 24px var(--gold); letter-spacing:3px; line-height:1; }
+    .tagline { color:rgba(255,255,255,0.6); font-size:13px; margin-bottom:16px; }
+
+    
+    .what-box {
+      background:rgba(68,255,136,0.06); border:1px solid rgba(68,255,136,0.2);
+      border-radius:10px; padding:14px 16px; margin-bottom:14px;
+    }
+    .what-box .wt { font-family:'VT323',monospace; font-size:18px; color:var(--acc); letter-spacing:1px; margin-bottom:8px; }
+    .what-box p { font-size:13px; color:rgba(255,255,255,0.7); line-height:1.7; }
+
+    .rules-block {
+      background:rgba(0,0,0,0.3); border-left:3px solid var(--acc);
+      padding:10px 14px; border-radius:0 8px 8px 0;
+      font-size:12px; line-height:2.1; margin:10px 0; color:var(--acc2);
+    }
+    .rules-block strong { color:var(--acc); }
+
+
+    .enemy-intro { display:flex; flex-direction:column; gap:8px; margin:12px 0; }
+    .enemy-card {
+      display:flex; align-items:flex-start; gap:10px;
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+      border-radius:8px; padding:8px 12px;
+    }
+    .ei { font-size:26px; flex-shrink:0; min-width:34px; text-align:center; line-height:1.3; }
+    .einfo { font-size:12px; line-height:1.6; }
+    .einfo strong { color:var(--gold); font-size:13px; display:block; margin-bottom:1px; }
+    .einfo em { color:var(--acc); font-style:normal; font-size:11px; }
+
+    .btn {
+      background:var(--acc); color:var(--bg);
+      border:none; padding:11px 28px;
+      font-size:20px; font-weight:700;
+      font-family:'VT323',monospace; letter-spacing:1px;
+      border-radius:8px; cursor:pointer;
+      box-shadow:0 0 16px var(--glow);
+      transition:all 0.15s; display:inline-block;
+    }
+    .btn:hover { transform:scale(1.05); filter:brightness(1.15); }
+    .btn.outline { background:transparent; color:var(--acc); border:1px solid var(--acc); box-shadow:none; font-size:15px; padding:9px 18px; }
+
+    
+    .char-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:12px 0; }
+    .char-opt {
+      font-size:36px; text-align:center; padding:8px 4px; border-radius:8px;
+      cursor:pointer; border:2px solid transparent;
+      background:rgba(68,255,136,0.05); transition:all 0.14s;
+    }
+    .char-opt:hover { transform:scale(1.08); border-color:rgba(255,238,136,0.45); }
+    .char-opt.selected { border-color:var(--gold); background:rgba(255,238,136,0.1); box-shadow:0 0 10px rgba(255,238,136,0.3); }
+    #playerNameInput {
+      width:100%; padding:10px 14px; font-size:17px;
+      font-family:'VT323',monospace; letter-spacing:2px;
+      background:rgba(68,255,136,0.05); color:var(--gold);
+      border:1px solid rgba(68,255,136,0.35); border-radius:8px;
+      outline:none; text-align:center; margin:8px 0 14px;
+    }
+    #playerNameInput::placeholder { color:rgba(170,255,170,0.28); }
+
+   
+    .death-icon { font-size:64px; margin-bottom:4px; animation:deathbob 1s ease-in-out infinite; }
+    @keyframes deathbob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+    .death-msg    { font-family:'VT323',monospace; font-size:26px; color:var(--acc2); margin:6px 0 2px; letter-spacing:1px; }
+    .death-reason { font-size:12px; color:rgba(255,255,255,0.48); margin-bottom:16px; }
+
+   
+    #badgeNotif {
+      position:fixed; bottom:16px; right:16px; z-index:1200;
+      display:flex; flex-direction:column; gap:7px; pointer-events:none;
+    }
+    .badge-toast {
+      background:rgba(6,4,0,0.94); border:1px solid var(--gold);
+      border-radius:9px; padding:9px 14px;
+      display:flex; align-items:center; gap:9px;
+      box-shadow:0 0 22px rgba(255,238,0,0.35);
+      animation:toastIn 0.28s ease, toastOut 0.28s ease 3.7s forwards;
+      min-width:210px;
+    }
+    .toast-icon { font-size:28px; }
+    .toast-text strong { display:block; font-family:'VT323',monospace; font-size:16px; color:var(--gold); }
+    .toast-text span   { font-size:11px; color:rgba(255,255,255,0.45); }
+    @keyframes toastIn  { from{opacity:0;transform:translateX(18px)} to{opacity:1;transform:translateX(0)} }
+    @keyframes toastOut { to  {opacity:0;transform:translateX(18px)} }
+
+   
+    #dmgFlash  { position:fixed;inset:0;pointer-events:none;z-index:900;background:rgba(255,40,40,0);transition:background 0.07s; }
+    #dmgFlash.flash { background:rgba(255,40,40,0.2); }
+    @keyframes shake { 0%,100%{transform:translate(0,0)} 20%{transform:translate(-4px,2px)} 40%{transform:translate(4px,-2px)} 60%{transform:translate(-3px,2px)} 80%{transform:translate(3px,-1px)} }
+    body.shaking { animation:shake 0.22s ease; }
+
+   
+    #vignette {
+      position:fixed; inset:0; pointer-events:none; z-index:49;
+      background: radial-gradient(ellipse at 50% 50%,
+        transparent 40%, rgba(0,0,0,0.45) 100%);
+    }
+
+
+    #portalBanner {
+      position:fixed; top:8px; right:12px; z-index:300;
+      background:rgba(40,40,200,0.22); border:1px solid rgba(100,100,255,0.38);
+      border-radius:7px; padding:5px 10px;
+      color:rgba(180,170,255,0.88); font-size:12px; display:none;
+    }
+
+    
+    @media (max-width:700px) {
+      #layout { flex-direction:column; overflow-y:auto; height:auto; align-items:stretch; }
+      #leftPanel, #rightPanel { width:100%; height:auto; flex-direction:row; flex-wrap:wrap; border:none; padding:10px 14px; gap:10px; }
+      #leftPanel { border-bottom:1px solid rgba(255,255,255,0.07); order:-1; }
+      #rightPanel { border-top:1px solid rgba(255,255,255,0.07); }
+      #canvasWrap { height:auto; }
+    }
+
+
+    #mobileControls {
+      display:none; position:fixed; bottom:10px; left:50%; transform:translateX(-50%);
+      z-index:200; flex-direction:column; align-items:center; gap:3px;
+    }
+    .mob-row { display:flex; gap:3px; }
+    .mob-btn {
+      width:50px; height:50px; border-radius:8px;
+      background:rgba(68,255,136,0.1); border:1px solid rgba(68,255,136,0.26);
+      color:var(--acc); font-size:18px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      -webkit-tap-highlight-color:transparent; touch-action:none;
+      font-family:'VT323',monospace;
+    }
+    .mob-btn:active { background:rgba(68,255,136,0.28); }
+    .mob-btn.qb { background:rgba(255,238,136,0.1); border-color:rgba(255,238,136,0.35); color:var(--gold); }
+    @media (pointer:coarse) { #mobileControls { display:flex; } }
+  </style>
+</head>
+<body class="lvl1">
+  <div id="vignette"></div>
+  <div id="dmgFlash"></div>
+  
+  <canvas id="overlayParticles"></canvas>
+  <div id="portalBanner">🌀 From <span id="portalRef"></span></div>
+  <div id="badgeNotif"></div>
+  <div id="message"></div>
+  <div id="loopBadge">🔁 ENDLESS LOOP <span id="loopNum">1</span></div>
+
+  
+  <div class="overlay" id="startScreen">
+    <div class="modal">
+      <div class="game-logo">
+        <div class="logo-icon">⚔️</div>
+        <div>
+          <div class="logo-text">VIBE SENTINEL</div>
+          <div class="tagline">A turn-based roguelike · Cursor Vibe Jam 2026</div>
+        </div>
+      </div>
+
+      <div class="what-box">
+        <div class="wt">🎮 What is this?</div>
+        <p>You are a <strong style="color:var(--acc)">Sentinel of the Ancient Grove</strong> — the last guardian standing between your home and an army of shadow beasts. Move through a dark dungeon, <strong style="color:var(--gold)">bump into enemies</strong> to attack them, collect crystals and potions, and find the glowing <strong style="color:#ffdd00">🌟 exit star</strong> to reach the next level. Survive all <strong style="color:var(--acc)">10 levels</strong> to save the bloodline.</p>
+      </div>
+
+      <div class="rules-block">
+        <strong>⌨ Arrow keys / WASD</strong> — move one tile, bump enemies to attack<br>
+        <strong>⚡ Q</strong> — Sentinel Pulse: blasts all enemies within 3 tiles (costs 2 💎)<br>
+        <strong>⏎ Space / Enter</strong> — Wait (skip your turn, enemies still move)<br>
+        <strong>💎 Crystals</strong> power your Pulse &nbsp;·&nbsp; <strong>🧪 Potions</strong> restore 6 HP
+      </div>
+      <div class="rules-block" style="border-left-color:var(--gold); margin-top:6px">
+        <strong style="color:var(--gold)">⚠ You start with 10 HP. Every hit hurts.</strong><br>
+        Enemies move every other turn — use that gap to reposition.<br>
+        The border is a solid wall. There is no safe edge lane.
+      </div>
+      <div style="margin-top:16px">
+        <button class="btn" onclick="startCharSelect()">▶ Choose your Sentinel</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="overlay" id="charScreen" style="display:none">
+    <div class="modal">
+      <h2 style="font-family:VT323,monospace;font-size:32px;color:var(--gold);margin-bottom:12px">Choose your Sentinel</h2>
+      <div class="char-grid" id="charOptions"></div>
+      <input id="playerNameInput" type="text" placeholder="Your Sentinel name…" maxlength="14" autocomplete="off" spellcheck="false"/>
+      <button class="btn" style="width:100%" onclick="startGame()">ENTER THE GROVE ➡</button>
+    </div>
+  </div>
+
+  
+  <div class="overlay" id="levelIntroScreen" style="display:none">
+    <div class="modal">
+      <h2 id="liTitle" style="font-family:VT323,monospace;font-size:32px;color:var(--gold);margin-bottom:8px"></h2>
+      <p id="liFlavour" style="color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:10px"></p>
+      <div class="enemy-intro" id="liEnemies"></div>
+      <div style="margin-top:14px"><button class="btn" onclick="dismissIntro()">⚔ Enter Level</button></div>
+    </div>
+  </div>
+
+ 
+  <div class="overlay" id="gameOverScreen" style="display:none">
+    <div class="modal" style="text-align:center">
+      <div class="death-icon" id="deathIcon">💀</div>
+      <div class="death-msg" id="deathMsg"></div>
+      <div class="death-reason" id="deathReason"></div>
+      <div id="deathBadges" style="margin:10px 0;display:flex;gap:7px;justify-content:center;flex-wrap:wrap"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" onclick="resetGame()">↺ Try Again</button>
+        <button class="btn outline" onclick="flyToPortal()">🌀 Portal Out</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="overlay" id="winScreen" style="display:none">
+    <div class="modal" style="text-align:center">
+      <div style="font-size:64px;margin-bottom:8px">🏆</div>
+      <h2 style="font-family:VT323,monospace;font-size:36px;color:var(--gold);margin-bottom:8px">BLOODLINE SAVED. ALL 10 LEVELS.</h2>
+      <p id="winMsg" style="font-size:13px;margin:10px 0;color:var(--acc2)"></p>
+      <p id="winHs" style="font-size:13px;color:var(--gold);margin-bottom:4px"></p>
+      <div id="winBadges" style="margin:12px 0;display:flex;gap:7px;justify-content:center;flex-wrap:wrap"></div>
+      <p style="font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:14px">Want to keep going? Endless Mode repeats all 10 levels — enemies get harder every loop.</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" onclick="startEndless()">🔁 Endless Mode</button>
+        <button class="btn outline" onclick="resetGame()">↺ Normal Restart</button>
+        <button class="btn outline" onclick="flyToPortal()">🌀 Portal Out</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="layout">
+
+    <div id="leftPanel">
+      <div>
+        <div class="panel-title">Controls</div>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-top:8px">
+          <div class="ctrl-row"><span class="key">WASD</span><span>Move one tile. Bump into an enemy to attack it.</span></div>
+          <div class="ctrl-row"><span class="key">↑↓←→</span><span>Same as WASD — arrows also move.</span></div>
+          <div class="ctrl-row"><span class="key">Q</span><span><strong style="color:var(--acc)">Sentinel Pulse</strong> — blasts every enemy within 3 tiles for 6 damage.<br><span style="color:var(--gold);font-size:11px">Costs 2 💎 crystals. Use it when surrounded.</span></span></div>
+          <div class="ctrl-row"><span class="key">Space</span><span><strong style="color:var(--acc)">Wait</strong> — your turn passes but enemies still move. Use to bait enemies into a better position.</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-title">Tips</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.75);line-height:1.8;margin-top:6px">
+          Enemies skip every<br>other turn. Move then<br>wait is safe.<br><br>
+          Pulse clears corners.<br>Save it for groups.<br><br>
+          Flying enemies ignore<br>walls from Level 7.
+        </div>
+      </div>
+    </div>
+
+    
+    <div id="canvasWrap"></div>
+
+
+    <div id="rightPanel">
+      <div class="stat-block">
+        <div><span class="stat-label">Health</span>❤️</div>
+        <div class="stat-val" id="hpVal">10 / 10</div>
+        <div class="hp-bar-wrap"><div id="hpBar" style="width:100%"></div></div>
+      </div>
+
+      <div class="stat-block">
+        <div><span class="stat-label">Crystals</span>💎</div>
+        <div class="stat-val" id="crystalVal">3</div>
+      </div>
+
+      <div class="stat-block">
+        <div><span class="stat-label">Kills</span>⚔️</div>
+        <div class="stat-val" id="killVal">0</div>
+      </div>
+
+      <div class="stat-block">
+        <div><span class="stat-label">Score</span>✨</div>
+        <div class="stat-val" id="scoreVal">0</div>
+      </div>
+
+      <div class="stat-block">
+        <div><span class="stat-label">Level</span>↗</div>
+        <div class="stat-val" style="font-size:22px" id="levelVal">1 / 10</div>
+        <div id="levelDots" style="margin-top:6px"></div>
+      </div>
+
+      <div class="stat-block" style="margin-top:8px">
+        <div><span class="stat-label">Badges</span>🏅</div>
+        <div id="badgeStrip" style="margin-top:6px">
+          <span style="font-size:11px;color:rgba(255,255,255,0.2)">None yet…</span>
+        </div>
+      </div>
+      <div class="stat-block" style="margin-top:4px">
+        <div class="stat-label">Best Score</div>
+        <div id="hsDisplay">—</div>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="mobileControls">
+    <div class="mob-row">
+      <div style="width:50px"></div>
+      <button class="mob-btn" id="mb-up">▲</button>
+      <div style="width:50px"></div>
+      <button class="mob-btn qb" id="mb-q">⚡Q</button>
+    </div>
+    <div class="mob-row">
+      <button class="mob-btn" id="mb-left">◀</button>
+      <button class="mob-btn" id="mb-down">▼</button>
+      <button class="mob-btn" id="mb-right">▶</button>
+      <button class="mob-btn" id="mb-wait" style="font-size:12px">WAIT</button>
+    </div>
+  </div>
+
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/7.3.2/pixi.min.js"></script>
+
+  <script>
+  
+  // §1  AUDIO
+  const B64_FAAH='__FAAH_B64__', B64_WIN='__WIN_B64__', B64_MOVE='__MOVE_B64__', B64_LEVEL='__LEVEL_B64__';
+  let audioCtx, sfxFaah, sfxWin, sfxMove, sfxLevel;
+  function ensureAudio(){ if(!audioCtx) audioCtx=new(window.AudioContext||window.webkitAudioContext)(); }
+  function initAudioFiles(){
+    try{
+      const src=(b,f)=>(b&&!b.startsWith('__'))?b:f;
+      sfxFaah=new Audio(src(B64_FAAH,'faah.mp3'));  sfxFaah.volume=0.88;
+      sfxWin =new Audio(src(B64_WIN, 'win.wav'));   sfxWin.volume=0.95;
+      sfxMove=new Audio(src(B64_MOVE,'move.mp3'));  sfxMove.volume=0.30;
+      sfxLevel=new Audio(src(B64_LEVEL,'level.wav'));sfxLevel.volume=0.90;
+      [sfxFaah,sfxWin,sfxMove,sfxLevel].forEach(s=>{if(s)s.onerror=()=>{};});
+    }catch(e){sfxFaah=sfxWin=sfxMove=sfxLevel=null;}
+  }
+  function playSFX(s){if(!s)return false;try{s.currentTime=0;s.play().catch(()=>{});return true;}catch(_){return false;}}
+  function synth(f,d,type='sine',v=0.38){
+    try{ensureAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,audioCtx.currentTime);
+    g.gain.setValueAtTime(v,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d);
+    o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);}catch(_){}}
+  function playMove(){if(!playSFX(sfxMove))synth(220,0.06,'square',0.1);}
+  function playHit(){synth(180,0.1,'sawtooth',0.25);}
+  function playPickup(){synth(660,0.12,'sine',0.3);}
+  function playPotion(){synth(440,0.18,'sine',0.35);setTimeout(()=>synth(550,0.18,'sine',0.25),90);}
+  function playPulse(){synth(520,0.1,'square',0.45);setTimeout(()=>synth(380,0.14,'square',0.35),80);setTimeout(()=>synth(200,0.28,'square',0.25),190);}
+  function playRanged(){synth(360,0.07,'square',0.2);}
+  function playBoss(){synth(80,0.28,'sawtooth',0.5);}
+  function playBadge(){synth(880,0.07,'sine',0.28);setTimeout(()=>synth(1108,0.11,'sine',0.25),75);}
+  function playDeath(){if(!playSFX(sfxFaah)){synth(220,0.18,'sawtooth',0.45);setTimeout(()=>synth(160,0.28,'sawtooth',0.35),180);setTimeout(()=>synth(100,0.45,'sawtooth',0.28),460);}}
+  function playLevelClear(){if(!playSFX(sfxLevel)){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>synth(f,0.22,'sine',0.38),i*115));}}
+  function playFinalWin(){if(!playSFX(sfxWin)){[523,659,784,1046,1318,1568].forEach((f,i)=>setTimeout(()=>synth(f,0.38,'sine',0.44),i*105));setTimeout(()=>synth(2093,0.75,'sine',0.48),680);}}
+
+  // §2  URL PARAMS
+  const QS=new URLSearchParams(location.search);
+  const FROM_PORTAL=QS.get('portal')==='true';
+  let PNAME=QS.get('username')||'';
+  const REF_URL=QS.get('ref')||'';
+
+  // §3  CONSTANTS
+  const COLS=22, ROWS=16, TILE=40, MAX_LEVELS=10;
+
+
+  function getHS(){ return parseInt(localStorage.getItem('vs_hs')||'0',10); }
+  function saveHS(s){ if(s>getHS()) localStorage.setItem('vs_hs',s); }
+  function updateHSDisplay(){ const el=document.getElementById('hsDisplay'); if(el){ const h=getHS(); el.textContent=h>0?'🏅 '+h.toLocaleString():'—'; } }
+
+  // §4  GAME STATE
+  let currentLevel=1, turnCount=0, gameOver=false;
+  let endlessLoop=0;  
+  let player={x:3,y:3,hp:10,maxHp:10,crystals:3,kills:0,name:'Sentinel',charIdx:0};
+  let map=[], entities=[], crystals=[], potions=[];
+  let lastKiller={type:'unknown'};
+  let pendingCb=null;
+  const stats={totalKills:0,totalCrystals:0,pulseCount:0,dmgThisLevel:0,noHitsLevels:0};
+  const earnedBadges=new Set();
+
+  // §5  PIXI SETUP
+  PIXI.settings.SCALE_MODE=PIXI.SCALE_MODES.NEAREST;
+  const app=new PIXI.Application({
+    width:COLS*TILE, height:ROWS*TILE,
+    backgroundColor:0x080e08, antialias:false, resolution:1,
+  });
+  document.getElementById('canvasWrap').appendChild(app.view);
+
+  // Responsive scaling
+  function resizePixi(){
+    const wrap=document.getElementById('canvasWrap');
+    const maxW=wrap.clientWidth||COLS*TILE;
+    const maxH=wrap.clientHeight||ROWS*TILE;
+    const s=Math.min(maxW/(COLS*TILE), maxH/(ROWS*TILE), 1.4);
+    app.view.style.width =(COLS*TILE*s)+'px';
+    app.view.style.height=(ROWS*TILE*s)+'px';
+  }
+  window.addEventListener('resize',resizePixi);
+  setTimeout(resizePixi,100);
+
+ 
+  const bgContainer  = new PIXI.Container();
+  const envLayer     = new PIXI.Container();
+  const tileLayer    = new PIXI.Container();
+  const emojiLayer   = new PIXI.Container();
+  bgContainer.addChild(envLayer, tileLayer, emojiLayer);
+
+  const pickupLayer  = new PIXI.Container();
+  const entityLayer  = new PIXI.Container();
+  const fxLayer      = new PIXI.Container();
+  app.stage.addChild(bgContainer, pickupLayer, entityLayer, fxLayer);
+
+
+  const cmFilter   = new PIXI.ColorMatrixFilter();
+  const blurFilter = new PIXI.filters.BlurFilter(0, 4);
+  bgContainer.filters = [cmFilter];          
+  app.stage.filters   = [blurFilter];       
+
+  const LEVEL_FILTERS = {
+    1:  ()=>{ cmFilter.reset(); cmFilter.saturate(0.15, true); cmFilter.brightness(1.05,true); },
+    2:  ()=>{ cmFilter.reset(); cmFilter.hue(240, true); cmFilter.saturate(0.4, true);  cmFilter.brightness(0.92,true); },
+    3:  ()=>{ cmFilter.reset(); cmFilter.hue(18,  true); cmFilter.saturate(0.6, true);  cmFilter.brightness(1.08,true); },
+    4:  ()=>{ cmFilter.reset(); cmFilter.hue(200, true); cmFilter.saturate(0.25,true);  cmFilter.brightness(0.9, true); },
+    5:  ()=>{ cmFilter.reset(); cmFilter.hue(185, true); cmFilter.saturate(0.08,true);  cmFilter.brightness(1.04,true); },
+    6:  ()=>{ cmFilter.reset(); cmFilter.desaturate();   cmFilter.brightness(0.88,true); },
+    7:  ()=>{ cmFilter.reset(); cmFilter.hue(42,  true); cmFilter.saturate(0.55,true);  cmFilter.brightness(1.12,true); },
+    8:  ()=>{ cmFilter.reset(); cmFilter.hue(340, true); cmFilter.saturate(0.7, true);  cmFilter.brightness(0.94,true); },
+    9:  ()=>{ cmFilter.reset(); cmFilter.hue(278, true); cmFilter.saturate(0.55,true);  cmFilter.brightness(0.82,true); },
+   10:  ()=>{ cmFilter.reset(); cmFilter.hue(38,  true); cmFilter.saturate(0.9, true);  cmFilter.brightness(1.18,true); },
+  };
+
+  function applyLevelFilter(lvl){
+    const fn=LEVEL_FILTERS[Math.min(lvl,10)];
+    if(fn) fn();
+    blurFilter.blur=0;
+  }
+
+  let blurDecay=0;
+  function triggerBlurFlash(){ blurFilter.blur=5; blurDecay=5; }
+
+  // §6  THEME COLORS
+  const THEMES={
+    1: {bg:0x0b1a0b, floor:0x1a3a18, wall:0x0e2808, obs:0x163e0c},  // lush forest
+    2: {bg:0x100818, floor:0x1e1035, wall:0x120828, obs:0x1e1040},  // twilight purple
+    3: {bg:0x1e0a06, floor:0x3a1408, wall:0x280c04, obs:0x401808},  // volcanic
+    4: {bg:0x060c18, floor:0x0e1e38, wall:0x081428, obs:0x0c1c40},  // void blue
+    5: {bg:0x060f14, floor:0x0e2030, wall:0x0a1c28, obs:0x102838},  // ice cave
+    6: {bg:0x0c0c0c, floor:0x1c1c1c, wall:0x141414, obs:0x242424},  // shadow grey
+    7: {bg:0x141002, floor:0x282000, wall:0x1e1800, obs:0x342c00},  // storm gold
+    8: {bg:0x180408, floor:0x300814, wall:0x280610, obs:0x3c0c18},  // blood moon
+    9: {bg:0x0c000e, floor:0x1e0030, wall:0x160028, obs:0x28003c},  // abyss
+   10: {bg:0x100a00, floor:0x261c00, wall:0x1c1400, obs:0x342800},  // final gold
+  };
+
+
+  const ENTITY_DEF={
+    player:    {size:28, emoji:['🌿','🌱','🍃','🪴','🌲','🍀','🌵','☘️']},
+    wolf:      {size:26, emoji:'🐺'},
+    shadowWolf:{size:26, emoji:'🐺'},
+    scorpion:  {size:24, emoji:'🦂'},
+    beetle:    {size:26, emoji:'🪲'},
+    butterfly: {size:22, emoji:'🦋'},
+    golem:     {size:28, emoji:'🗿'},
+    hawk:      {size:26, emoji:'🦅'},
+    bat:       {size:24, emoji:'🦇'},
+    abyssal:   {size:28, emoji:'👁'},
+    miniBoss:  {size:32, emoji:'🔥'},
+    finalBoss: {size:34, emoji:'👾'},
+    crystal:   {size:22, emoji:'💎'},
+    potion:    {size:22, emoji:'🧪'},
+    exit:      {size:28, emoji:'🌟'},
+  };
+
+
+  const ETEX={};
+  function buildEmojiTex(emoji, size){
+    const key=emoji+'_'+size;
+    if(ETEX[key]) return ETEX[key];
+    const t=new PIXI.Text(emoji,{fontSize:size,fontFamily:'system-ui'});
+    t.updateText(false);
+    const tex=app.renderer.generateTexture(t,{scaleMode:PIXI.SCALE_MODES.LINEAR,resolution:2});
+    t.destroy();
+    ETEX[key]=tex;
+    return tex;
+  }
+
+
+  const TILE_EMOJI = {
+    wall: ['','🌳','💭','☀️','🌊','⛄','💀','🌪','🚫','🕷','💣'],
+    obs:  ['','🌷','ִ𖦹','🔥','🐟','❄️','⚠︎','🗲','🌶️','🕸️','💥'],
+  };
+
+ 
+  function makeTileTex(color, isFloor){
+    const g=new PIXI.Graphics();
+    const light=blendCol(color,0xffffff,0.18);
+    const dark =blendCol(color,0x000000,0.45);
+    
+    g.beginFill(color); g.drawRect(0,0,TILE,TILE); g.endFill();
+    if(isFloor){
+      
+      g.beginFill(dark,0.4);
+      g.drawRect(0,0,TILE,1); g.drawRect(0,0,1,TILE);
+     
+      const d=blendCol(color,0xffffff,0.04);
+      g.beginFill(d);
+      [[5,8],[14,5],[22,16],[30,9],[8,24],[18,28],[32,20],[26,30]].forEach(([x,y])=>g.drawRect(x,y,2,2));
+    } else {
+
+      g.beginFill(light); g.drawRect(0,0,TILE,2); g.drawRect(0,0,2,TILE);
+      g.beginFill(dark);  g.drawRect(0,TILE-2,TILE,2); g.drawRect(TILE-2,0,2,TILE);
+      // Inner bevel
+      g.beginFill(blendCol(color,0xffffff,0.07));
+      g.drawRect(3,3,TILE-6,TILE-6);
+    }
+    g.endFill();
+    const t=app.renderer.generateTexture(g,{scaleMode:PIXI.SCALE_MODES.NEAREST,resolution:1});
+    g.destroy(); return t;
+  }
+
+  function makeWallTex(color){
+    const g=new PIXI.Graphics();
+    const light=blendCol(color,0xffffff,0.2);
+    const dark =blendCol(color,0x000000,0.5);
+    const mid  =blendCol(color,0x000000,0.2);
+    
+    g.beginFill(color); g.drawRect(0,0,TILE,TILE); g.endFill();
+    
+    g.beginFill(dark);
+    
+    g.drawRect(0,14,TILE,2); g.drawRect(0,28,TILE,2);
+   
+    g.drawRect(10,0,2,16); g.drawRect(30,0,2,16);
+    g.drawRect(20,16,2,14); g.drawRect(4,28,2,12); g.drawRect(32,28,2,12);
+    
+    g.beginFill(light);
+    g.drawRect(0,0,TILE,1); g.drawRect(0,0,1,TILE);
+    
+    g.beginFill(dark);
+    g.drawRect(0,TILE-1,TILE,1); g.drawRect(TILE-1,0,1,TILE);
+    g.endFill();
+    const t=app.renderer.generateTexture(g,{scaleMode:PIXI.SCALE_MODES.NEAREST,resolution:1});
+    g.destroy(); return t;
+  }
+
+  function blendCol(a,b,t){
+    const ar=(a>>16)&0xff,ag=(a>>8)&0xff,ab=a&0xff;
+    const br=(b>>16)&0xff,bg=(b>>8)&0xff,bb=b&0xff;
+    return (Math.round(ar+(br-ar)*t)<<16)|(Math.round(ag+(bg-ag)*t)<<8)|Math.round(ab+(bb-ab)*t);
+  }
+
+  let TEX_FLOOR, TEX_WALL, TEX_OBS;
+  function buildTileTex(lvl){
+    const th=THEMES[lvl]||THEMES[1];
+    TEX_FLOOR=makeTileTex(th.floor, true);
+    TEX_WALL =makeWallTex(th.wall);
+    TEX_OBS  =makeTileTex(th.obs,   false);
+  }
+
+
+  const ENV_CFG = {
+    1:  { spawnRate:0.6,  color:0x44ff66, altColor:0x88ff44, size:[3,6],  vy:[0.5,1.4],  vx:[-0.4,0.4],  life:[80,160],  wobble:0.07, alpha:0.75 },  // forest leaves
+    2:  { spawnRate:0.4,  color:0xcc88ff, altColor:0xffaaff, size:[3,5],  vy:[-0.9,-0.2],vx:[-0.3,0.3],  life:[120,220], wobble:0.09, alpha:0.80 },  // fireflies
+    3:  { spawnRate:0.8,  color:0xff5500, altColor:0xff9900, size:[2,5],  vy:[-2.0,-0.7],vx:[-0.6,0.6],  life:[45,90],   wobble:0.13, alpha:0.90 },  // embers
+    4:  { spawnRate:0.45, color:0x2299ff, altColor:0x88ddff, size:[2,4],  vy:[-0.2,0.2], vx:[-0.7,0.7],  life:[100,200], wobble:0.04, alpha:0.75 },  // void sparks
+    5:  { spawnRate:0.75, color:0xaaeeff, altColor:0xffffff, size:[2,5],  vy:[0.6,1.3],  vx:[-0.25,0.25],life:[90,160],  wobble:0.05, alpha:0.82 },  // snowflakes
+    6:  { spawnRate:0.3,  color:0x777777, altColor:0x555555, size:[3,6],  vy:[-0.5,0.5], vx:[-0.5,0.5],  life:[150,250], wobble:0.06, alpha:0.45 },  // dark wisps
+    7:  { spawnRate:0.9,  color:0xffee00, altColor:0xffaa00, size:[2,5],  vy:[0.9,2.0],  vx:[0.7,1.6],   life:[40,75],   wobble:0.0,  alpha:0.92 },  // storm sparks diagonal
+    8:  { spawnRate:0.7,  color:0xff0022, altColor:0xcc0011, size:[2,4],  vy:[1.1,2.4],  vx:[-0.2,0.2],  life:[55,100],  wobble:0.0,  alpha:0.85 },  // blood rain
+    9:  { spawnRate:0.5,  color:0xaa00ff, altColor:0x7700cc, size:[3,7],  vy:[-0.7,0.7], vx:[-0.7,0.7],  life:[100,200], wobble:0.18, alpha:0.65 },  // void tendrils
+   10:  { spawnRate:1.0,  color:0xffdd00, altColor:0xff9900, size:[2,5],  vy:[-1.1,1.1], vx:[-1.1,1.1],  life:[40,85],   wobble:0.0,  alpha:0.95 },  // golden sparkles
+  };
+
+ 
+  const envParticles=[];
+
+  function rng(a,b){ return a+(b-a)*Math.random(); }
+
+  function spawnEnvParticle(lvl){
+    const cfg=ENV_CFG[lvl]||ENV_CFG[1];
+    const color=Math.random()<0.5?cfg.color:cfg.altColor;
+    const size=rng(cfg.size[0],cfg.size[1]);
+    const life=rng(cfg.life[0],cfg.life[1]);
+    const vy=rng(cfg.vy[0],cfg.vy[1]);
+
+    let sx, sy;
+    if(vy>0){ sx=Math.random()*COLS*TILE; sy=-size*2; }
+    else     { sx=Math.random()*COLS*TILE; sy=ROWS*TILE+size*2; }
+
+    
+    const g=new PIXI.Graphics();
+
+    g.beginFill(color, 0.35); g.drawCircle(0,0,size*1.8); g.endFill();
+
+    g.beginFill(color, 1.0);  g.drawCircle(0,0,size*0.7); g.endFill();
+    g.position.set(sx,sy);
+    g.alpha=0;
+    envLayer.addChild(g);
+
+    envParticles.push({
+      gfx:g, vx:rng(cfg.vx[0],cfg.vx[1]), vy,
+      life, maxLife:life,
+      wobble:cfg.wobble, baseAlpha:cfg.alpha,
+      t:Math.random()*100,
+    });
+  }
+
+  function tickEnvParticles(delta, lvl){
+    const cfg=ENV_CFG[lvl]||ENV_CFG[1];
+   
+    if(Math.random()<cfg.spawnRate) spawnEnvParticle(lvl);
+
+  
+    for(let i=envParticles.length-1;i>=0;i--){
+      const p=envParticles[i];
+      p.t+=delta*0.05;
+      p.gfx.x+=p.vx+Math.sin(p.t)*p.wobble*10;
+      p.gfx.y+=p.vy;
+      p.life-=delta;
+      
+      const frac=p.life/p.maxLife;
+      p.gfx.alpha=p.baseAlpha*(frac<0.15?frac/0.15:frac>0.85?1-(frac-0.85)/0.15:1);
+      if(p.life<=0||p.gfx.y>ROWS*TILE+20||p.gfx.y<-20){
+        envLayer.removeChild(p.gfx); p.gfx.destroy();
+        envParticles.splice(i,1);
+      }
+    }
+  }
+
+  function clearEnvParticles(){
+    envParticles.forEach(p=>{ envLayer.removeChild(p.gfx); p.gfx.destroy(); });
+    envParticles.length=0;
+  }
+
+
+  function renderTiles(){
+    tileLayer.removeChildren();
+    emojiLayer.removeChildren();
+    const wEmoji = TILE_EMOJI.wall[Math.min(currentLevel,10)] || '🌲';
+    const oEmoji = TILE_EMOJI.obs [Math.min(currentLevel,10)] || '🌿';
+    const wTex = buildEmojiTex(wEmoji, 24);
+    const oTex = buildEmojiTex(oEmoji, 22);
+    for(let y=0;y<ROWS;y++){
+      for(let x=0;x<COLS;x++){
+        const t=map[y][x];
+        const s=new PIXI.Sprite(t===1?TEX_WALL:t===2?TEX_OBS:TEX_FLOOR);
+        s.position.set(x*TILE,y*TILE);
+        tileLayer.addChild(s);
+        
+        if(t===1||t===2){
+          const es=new PIXI.Sprite(t===1?wTex:oTex);
+          es.anchor.set(0.5);
+          es.position.set(x*TILE+TILE/2, y*TILE+TILE/2+1);
+          
+          es.alpha = t===1 ? 0.82 : 0.95;
+          emojiLayer.addChild(es);
+        }
+      }
+    }
+  }
+
+ 
+  function makeEntitySprite(defKey, emojiOverride){
+    const def=ENTITY_DEF[defKey]||ENTITY_DEF.wolf;
+    const emoji=emojiOverride||(typeof def.emoji==='string'?def.emoji:def.emoji[0]);
+    const container=new PIXI.Container();
+
+    const isEnemy = !['player','crystal','potion','exit'].includes(defKey);
+    const isPlayer = defKey==='player';
+    if(isEnemy || isPlayer){
+      const shadow=new PIXI.Graphics();
+      const r=Math.floor(def.size/2)-1;
+      shadow.beginFill(isPlayer ? 0x228833 : 0x000000, isPlayer ? 0.25 : 0.4);
+      shadow.drawEllipse(0,0,r,Math.floor(r*0.55));
+      shadow.endFill();
+      shadow.position.set(TILE/2, TILE-7);
+      container.addChild(shadow);
+    }
+
+    
+    const etex=buildEmojiTex(emoji, def.size);
+    const esp=new PIXI.Sprite(etex);
+    esp.anchor.set(0.5);
+    esp.position.set(TILE/2, TILE/2+1);
+    container.addChild(esp);
+
+    return container;
+  }
+
+  let exitSprite=null, exitPulseT=0;
+
+  function renderPickups(){
+    pickupLayer.removeChildren(); exitSprite=null;
+    crystals.forEach(c=>{
+      const s=makeEntitySprite('crystal');
+      s.position.set(c.x*TILE,c.y*TILE);
+      pickupLayer.addChild(s);
+    });
+    potions.forEach(p=>{
+      const s=makeEntitySprite('potion');
+      s.position.set(p.x*TILE,p.y*TILE);
+      pickupLayer.addChild(s);
+    });
+    
+    const ex=makeEntitySprite('exit');
+    ex.position.set(window.exitX*TILE,window.exitY*TILE);
+    pickupLayer.addChild(ex);
+    exitSprite=ex;
+  }
+
+  function entityDefKey(e){
+    if(e.id==='finalBoss') return 'finalBoss';
+    if(e.id==='miniBoss')  return 'miniBoss';
+    return e.type||'wolf';
+  }
+
+  function renderEntities(){
+    entityLayer.removeChildren();
+
+    // Enemies
+    entities.forEach(e=>{
+      const key=entityDefKey(e);
+      const s=makeEntitySprite(key);
+      s.position.set(e.x*TILE,e.y*TILE);
+      entityLayer.addChild(s);
+
+      
+      if(e.id==='finalBoss'||e.id==='miniBoss'){
+        const bg=new PIXI.Graphics();
+        bg.beginFill(0x220000); bg.drawRect(0,0,TILE-4,5); bg.endFill();
+        bg.position.set(e.x*TILE+2,e.y*TILE-7);
+        const bar=new PIXI.Graphics();
+        const pct=e.hp/e.maxHp;
+        bar.beginFill(e.id==='finalBoss'?0xff1133:0xff5500);
+        bar.drawRect(0,0,Math.max(0,(TILE-4)*pct),5); bar.endFill();
+        bar.position.set(e.x*TILE+2,e.y*TILE-7);
+        entityLayer.addChild(bg,bar);
+      }
+    });
+
+    
+    const charEmoji=ENTITY_DEF.player.emoji[player.charIdx]||'🌿';
+    const ps=makeEntitySprite('player',charEmoji);
+    ps.position.set(player.x*TILE,player.y*TILE);
+    entityLayer.addChild(ps);
+
+
+    const nameStr = player.name.length>10 ? player.name.slice(0,10)+'…' : player.name;
+    
+    const px = Math.round(player.x * TILE + TILE / 2);
+    const py = Math.round(player.y * TILE - 3);
+
+    const badgeBg = new PIXI.Graphics();
+    const bw = nameStr.length*7+10;
+    badgeBg.beginFill(0x000000, 0.55);
+    badgeBg.drawRoundedRect(-bw/2, -10, bw, 13, 4);
+    badgeBg.endFill();
+    badgeBg.position.set(px, py);
+    entityLayer.addChild(badgeBg);
+    
+    const nt=new PIXI.Text(nameStr,{
+      fontFamily:'Share Tech Mono, monospace', fontSize:11, fill:0xffee88,
+      fontWeight:'600',resolution: 2,
+    });
+    nt.scale.set(1); 
+    nt.roundPixels = true;
+    nt.anchor.set(0.5, 1);
+    nt.position.set(px, py);
+    entityLayer.addChild(nt);
+  }
+
+  function renderAll(){ renderTiles(); renderPickups(); renderEntities(); updateHUD(); }
+  function renderEntitiesOnly(){ renderPickups(); renderEntities(); updateHUD(); }
+
+  
+  function calcScore(){ return player.kills*4+player.crystals+(currentLevel-1)*50; }
+
+  function updateHUD(){
+    const hpPct=player.hp/player.maxHp;
+    const hpEl=document.getElementById('hpVal');
+    hpEl.textContent=`${player.hp} / ${player.maxHp}`;
+    hpEl.className='stat-val'+(player.hp<=3?' danger':'');
+    document.getElementById('hpBar').style.width=(hpPct*100)+'%';
+    document.getElementById('hpBar').style.background=hpPct>0.5?'var(--glow)':hpPct>0.25?'#ffaa00':'#ff2222';
+    document.getElementById('crystalVal').textContent=player.crystals;
+    document.getElementById('killVal').textContent=player.kills;
+    document.getElementById('scoreVal').textContent=calcScore();
+    document.getElementById('levelVal').textContent=`${currentLevel} / ${MAX_LEVELS}`;
+    // Level dots
+    const dotsEl=document.getElementById('levelDots');
+    dotsEl.innerHTML='';
+    for(let i=1;i<=MAX_LEVELS;i++){
+      const d=document.createElement('div');
+      d.className='ldot'+(i<currentLevel?' done':i===currentLevel?' curr':'');
+      dotsEl.appendChild(d);
+    }
+  }
+
+  
+  const DEATH_MSGS={
+    wolf:[
+      {icon:'🐺',line:'Chomped by a shadow wolf.',sub:"It said you tasted like regret and bad decisions."},
+      {icon:'🐺',line:'Wolf 1 — Sentinel 0.',sub:"You had 10HP and a plan. It had patience. Patience won."},
+      {icon:'🐺',line:'The wolf posted a review.',sub:"'Crunchy. 2 stars. Would eat again.' — Shadow Wolf, Yelp."},
+    ],
+    scorpion:[
+      {icon:'🦂',line:'Shot from 4 tiles away.',sub:"Didn't even need to get close. The disrespect."},
+      {icon:'🦂',line:'Stung to death.',sub:"No crab ate you but the scorpion absolutely did. Twice."},
+    ],
+    beetle:[
+      {icon:'🪲',line:'Crushed by an armored beetle.',sub:"A BUG. A literal bug. Did you in. Please close the tab."},
+      {icon:'🪲',line:'The beetle was built different.',sub:"30 layers of chitin. You had vibes. Bug > Vibes."},
+    ],
+    butterfly:[
+      {icon:'🦋',line:'Killed by a butterfly.',sub:"A BUTTERFLY. Touch grass. Please."},
+      {icon:'🦋',line:'Death by butterfly.',sub:"A 7-year-old Minecraft player is somewhere very disappointed."},
+    ],
+    golem:[{icon:'🗿',line:'Crushed by a crystal golem.',sub:"Beautiful death. Cold, sparkly, completely preventable."}],
+    hawk:[{icon:'🦅',line:'Talons to the face.',sub:"It swooped. You didn't dodge. Physics won."}],
+    bat:[{icon:'🦇',line:'The bat healed off your corpse.',sub:"Blood buffet. You were the main course. Again."}],
+    abyssal:[{icon:'👁',line:'Consumed by an abyssal horror.',sub:"Those 5 yellow eyes saw you coming. You walked in anyway."}],
+    miniboss:[{icon:'🔥',line:'Mini boss. Full damage.',sub:"Called MINI boss. Still ended you. That says everything."}],
+    boss:[
+      {icon:'👾',line:'The Final Boss sends regards.',sub:"And by regards: your skull. As a trophy. On their desk."},
+      {icon:'👾',line:'FINAL BOSS wins.',sub:"HP: 0. Pride: also 0. At least it was efficient."},
+    ],
+    unknown:[
+      {icon:'💀',line:'The Grove falls in silence.',sub:"No last words. Just bad vibes."},
+      {icon:'💀',line:'Meet you in the afterlife.',sub:"We're serving refreshments. You arrived earlier than expected."},
+    ],
+  };
+  function getDeathMsg(){ const p=DEATH_MSGS[lastKiller.type]||DEATH_MSGS.unknown; return p[Math.floor(Math.random()*p.length)]; }
+
+
+  const LEVEL_INTROS={
+    2:{title:'💭 Level 2 — The Twilight Thicket',flavour:'The grove darkens. Ranged predators lurk between the trees.',
+       enemies:[{ei:'🦂',name:'Shadow Scorpion (NEW)',desc:"Fires from up to 4 tiles if you're in its line-of-sight. Doesn't need to get close.",tip:'Break line-of-sight by stepping behind obstacles.'},
+                {ei:'🐺',name:'Shadow Wolf',desc:'More of them now. Watch both types at once.',tip:''}]},
+    3:{title:'🔥 Level 3 — The Volcanic Maze',flavour:'Lava walls cut through the grove. Enemies have armored up.',
+       enemies:[{ei:'🪲',name:'Armored Beetle (NEW)',desc:'Heavy melee with bonus HP and 3 damage per hit. Takes multiple bumps.',tip:'Save Pulse for armored enemies. They are tanks.'},
+                {ei:'🦂',name:'Shadow Scorpion',desc:"Still here. Still sniping you from corners.",tip:''}]},
+    4:{title:'🌊 Level 4 — The Void Sanctum',flavour:'Something bigger has been summoned.',
+       enemies:[{ei:'🔥',name:'MINI BOSS (NEW)',desc:'High HP, hits hard, moves every turn — not every other. Has a health bar.',tip:"Don't corner yourself. Stay mobile. Pulse it close range."},
+                {ei:'🐺',name:'Wolf pack',desc:'The boss brought backup. Deal with wolves before the boss finds you.',tip:''}]},
+    5:{title:'⛄ Level 5 — The Crystal Caves',flavour:'Deep underground. Crystalline creatures guard the passages.',
+       enemies:[{ei:'🗿',name:'Crystal Golem (NEW)',desc:'Slow — moves every 3rd turn. But when it hits: brutal damage. Very high HP.',tip:'Hit-and-run. Never stay adjacent.'},
+                {ei:'🦂',name:'Scorpions',desc:'Caves have great sightlines. Scorpions love it.',tip:''}]},
+    6:{title:'💀 Level 6 — The Shadow Realm',flavour:'Full darkness. Shadow wolves have fully awakened.',
+       enemies:[{ei:'🐺',name:'Shadow Wolf (UPGRADED)',desc:'Moves EVERY turn now, not every other. Relentless. Darker.',tip:'Keep moving. Standing still here is how you die.'},
+                {ei:'🪲',name:'Shadow Beetle',desc:'More HP than before. Everything is upgraded.',tip:''}]},
+    7:{title:'🌪 Level 7 — The Storm Peaks',flavour:'Lightning fills the sky. Aerial predators rule the peaks.',
+       enemies:[{ei:'🦅',name:'Storm Hawk (NEW)',desc:'FLIES. Ignores all obstacles — moves straight through walls to reach you.',tip:'Your walls no longer protect you from hawks. Keep range.'},
+                {ei:'🦂',name:'Scorpions',desc:'The storm doesn\'t stop them.',tip:''}]},
+    8:{title:'🚫 Level 8 — Blood Moon',flavour:'The moon turns red. The beasts are ravenous.',
+       enemies:[{ei:'🦇',name:'Blood Bat (NEW)',desc:'Heals 1 HP when it hits you. Hits for 3. Flies through obstacles.',tip:'Kill bats fast. Every hit makes them harder to end.'},
+                {ei:'🐺',name:'Bloodmoon Wolves',desc:'Full speed. Every turn. Hunger-buffed.',tip:''}]},
+    9:{title:'🕷 Level 9 — The Abyss',flavour:'You shouldn\'t have come this far. They know you\'re here.',
+       enemies:[{ei:'👁',name:'Abyssal Horror (NEW)',desc:'5 damage. Moves every turn. 5 glowing eyes. Does not stop.',tip:'Nearly the final level. Survive by any means.'},
+                {ei:'🦂',name:'All previous enemies',desc:'Full density. Full speed. Full nightmare.',tip:''}]},
+    10:{title:'💥 Level 10 — The Final Chamber',flavour:'This is it. One creature controls all the shadow.',
+        enemies:[{ei:'👾',name:'FINAL BOSS (50 HP)',desc:'Hits for 8 damage. Moves EVERY turn. Massive. The end.',tip:'Spend ALL crystals on Pulse charges before engaging.'},
+                 {ei:'💀',name:'Last stand pack',desc:'Regular enemies alongside the boss. The grove is at its darkest.',tip:''}]},
+  };
+  function showLevelIntro(lvl,cb){
+    const d=LEVEL_INTROS[lvl]; if(!d){cb();return;}
+    pendingCb=cb;
+    document.getElementById('liTitle').textContent=d.title;
+    document.getElementById('liFlavour').textContent=d.flavour;
+    const c=document.getElementById('liEnemies'); c.innerHTML='';
+    d.enemies.forEach(e=>{
+      const el=document.createElement('div'); el.className='enemy-card';
+      el.innerHTML=`<div class="ei">${e.ei}</div><div class="einfo"><strong>${e.name}</strong>${e.desc}${e.tip?`<br><em>💡 ${e.tip}</em>`:''}`;
+      c.appendChild(el);
+    });
+    document.getElementById('levelIntroScreen').style.display='flex';
+  }
+  function dismissIntro(){ document.getElementById('levelIntroScreen').style.display='none'; if(pendingCb){pendingCb();pendingCb=null;} }
+
+  // §11  BADGE SYSTEM
+  const BADGES={
+    groveGuardian:{icon:'🌿',name:'Grove Guardian',    desc:'Complete Level 3'},
+    halfway:      {icon:'⭐',name:'Halfway There',     desc:'Complete Level 5'},
+    shadowSlayer: {icon:'⚔️',name:'Shadow Slayer',     desc:'Complete Level 7'},
+    vibeSentinel: {icon:'🏆',name:'Vibe Sentinel',     desc:'All 10 levels cleared'},
+    exterminator: {icon:'💀',name:'Exterminator',      desc:'30 kills in one run'},
+    crystalLord:  {icon:'💎',name:'Crystal Lord',      desc:'60 crystals in one run'},
+    ghost:        {icon:'👻',name:'Ghost Run',         desc:'No damage taken in a level'},
+    pulseMaster:  {icon:'⚡',name:'Pulse Master',      desc:'Use Pulse 10 times'},
+    ironSentinel: {icon:'🛡️',name:'Iron Sentinel',     desc:'Reach Level 5 at full HP'},
+  };
+  function tryBadge(key){
+    if(earnedBadges.has(key))return;
+    earnedBadges.add(key);
+    const b=BADGES[key]; playBadge();
+    // Toast notification
+    const card=document.createElement('div'); card.className='badge-toast';
+    card.innerHTML=`<div class="toast-icon">${b.icon}</div><div class="toast-text"><strong>🏅 ${b.name}</strong><span>${b.desc}</span></div>`;
+    document.getElementById('badgeNotif').appendChild(card);
+    setTimeout(()=>card.remove(),4200);
+    // Sidebar pip
+    const bstrip=document.getElementById('badgeStrip');
+    const none=bstrip.querySelector('span');
+    if(none)none.remove();
+    const pip=document.createElement('div');pip.className='bpip';pip.textContent=b.icon;pip.title=b.name;
+    bstrip.appendChild(pip);
+    showMsg(`${b.icon} Badge: ${b.name}!`,2000);
+  }
+  function checkBadges(){
+    if(stats.totalKills>=30)    tryBadge('exterminator');
+    if(stats.totalCrystals>=60) tryBadge('crystalLord');
+    if(stats.pulseCount>=10)    tryBadge('pulseMaster');
+    if(currentLevel===3)        tryBadge('groveGuardian');
+    if(currentLevel===5)        tryBadge('halfway');
+    if(currentLevel===5&&player.hp===player.maxHp) tryBadge('ironSentinel');
+    if(currentLevel===7)        tryBadge('shadowSlayer');
+  }
+  function checkGhost(){ if(stats.dmgThisLevel===0) tryBadge('ghost'); }
+  function renderBadgesIn(id){
+    const el=document.getElementById(id); el.innerHTML='';
+    if(!earnedBadges.size){el.innerHTML='<span style="color:rgba(255,255,255,0.28);font-size:12px">No badges this run.</span>';return;}
+    earnedBadges.forEach(k=>{
+      const b=BADGES[k];
+      const d=document.createElement('div');
+      d.style.cssText='background:rgba(255,238,0,0.08);border:1px solid rgba(255,238,0,0.25);border-radius:7px;padding:5px 9px;font-size:12px;text-align:center;';
+      d.innerHTML=`<div style="font-size:22px">${b.icon}</div><div style="color:#ffee88;font-family:VT323,monospace;font-size:15px">${b.name}</div>`;
+      el.appendChild(d);
+    });
+  }
+
+
+  function generateMap(level){
+    
+    map=Array(ROWS).fill(null).map(()=>Array(COLS).fill(1));
+    for(let y=2;y<ROWS-2;y++) for(let x=2;x<COLS-2;x++) map[y][x]=0;
+
+    if(level===1){ scatter(36,4,4,COLS-5,ROWS-5,3,3); }
+    else if(level===2){ clump(30,4,4,COLS-5,ROWS-5); }
+    else if(level===3){ lavaWalls(); scatter(16,4,4,COLS-5,ROWS-5,3,3); }
+    else if(level===4){ voidPillars(); scatter(10,4,4,COLS-5,ROWS-5,3,3); }
+    else if(level===5){ clump(42,4,4,COLS-5,ROWS-5); }
+    else if(level===6){ mazeLines(); scatter(8,4,4,COLS-5,ROWS-5,3,3); }
+    else if(level===7){ columns(); }
+    else if(level===8){ scatter(46+level*8,4,4,COLS-5,ROWS-5,3,3); }
+    else if(level===9){ clump(52,4,4,COLS-5,ROWS-5); scatter(22,4,4,COLS-5,ROWS-5,3,3); }
+    else if(level===10){ arenaWalls(); }
+
+    clearAround(3,3,2); clearAround(COLS-4,ROWS-4,2);
+    player.x=3;player.y=3; entities=[];crystals=[];potions=[];turnCount=0;stats.dmgThisLevel=0;
+    spawnEntities(level); spawnPickups(level);
+    window.exitX=COLS-4; window.exitY=ROWS-4; map[window.exitY][window.exitX]=0;
+  }
+  function scatter(n,x1,y1,x2,y2,gx=3,gy=3){
+    for(let i=0;i<n;i++){const x=x1+Math.floor(Math.random()*(x2-x1)),y=y1+Math.floor(Math.random()*(y2-y1));if(map[y]&&map[y][x]===0&&(Math.abs(x-3)>gx||Math.abs(y-3)>gy))map[y][x]=2;}
+  }
+  function clump(n,x1,y1,x2,y2){
+    for(let i=0;i<n;i++){const x=x1+Math.floor(Math.random()*(x2-x1)),y=y1+Math.floor(Math.random()*(y2-y1));if(!map[y]||Math.abs(x-3)<3&&Math.abs(y-3)<3)continue;map[y][x]=2;if(Math.random()<0.55&&x+1<x2)map[y][x+1]=2;if(Math.random()<0.45&&y+1<y2&&map[y+1])map[y+1][x]=2;}
+  }
+  function lavaWalls(){for(let x=4;x<COLS-4;x++)if(x%4!==0)map[6][x]=2;for(let x=3;x<COLS-5;x++)if(x%5!==0)map[11][x]=2;}
+  function voidPillars(){for(let y=4;y<12;y++){map[y][8]=2;map[y][13]=2;}map[7][8]=0;map[10][8]=0;map[7][13]=0;map[10][13]=0;}
+  function mazeLines(){for(let y=4;y<ROWS-4;y+=4)for(let x=4;x<COLS-4;x++)if(x%6!==0)map[y][x]=2;}
+  function columns(){for(let y=4;y<ROWS-4;y+=5)for(let x=5;x<COLS-4;x+=5){if(map[y])map[y][x]=2;if(map[y+1])map[y+1][x]=2;}}
+  function arenaWalls(){for(let y=4;y<ROWS-4;y++){map[y][5]=2;map[y][COLS-6]=2;}[5,9,12].forEach(y=>{if(map[y]){map[y][5]=0;map[y][COLS-6]=0;}});}
+  function clearAround(cx,cy,r){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const y=cy+dy,x=cx+dx;if(map[y]&&map[y][x]===2)map[y][x]=0;}}
+
+ 
+  const EMIX={
+    1:  [{type:'wolf',      w:10}],
+    2:  [{type:'wolf',      w:7 },{type:'scorpion',  w:3 }],
+    3:  [{type:'wolf',      w:5 },{type:'scorpion',  w:3 },{type:'beetle',    w:2}],
+    4:  [{type:'scorpion',  w:4 },{type:'beetle',    w:4 },{type:'wolf',      w:2}],
+    5:  [{type:'scorpion',  w:4 },{type:'beetle',    w:3 },{type:'hawk',      w:1},{type:'golem',w:2}],
+    6:  [{type:'shadowWolf',w:4 },{type:'beetle',    w:3 },{type:'hawk',      w:2},{type:'scorpion',w:1}],
+    7:  [{type:'hawk',      w:5 },{type:'shadowWolf',w:3 },{type:'scorpion',  w:2}],
+    8:  [{type:'bat',       w:4 },{type:'shadowWolf',w:3 },{type:'hawk',      w:2},{type:'beetle',w:1}],
+    9:  [{type:'abyssal',   w:4 },{type:'bat',       w:3 },{type:'hawk',      w:2},{type:'shadowWolf',w:1}],
+   10:  [{type:'abyssal',   w:3 },{type:'bat',       w:2 },{type:'shadowWolf',w:2},{type:'scorpion',w:3}],
+  };
+
+  
+  const ESTATS={
+    wolf:      {hp:4, atk:2},
+    shadowWolf:{hp:6, atk:3},
+    scorpion:  {hp:3, atk:2},
+    beetle:    {hp:9, atk:3},
+    butterfly: {hp:2, atk:1},
+    golem:     {hp:9, atk:4},
+    hawk:      {hp:5, atk:3},
+    bat:       {hp:5, atk:3},
+    abyssal:   {hp:9, atk:5},
+  };
+
+  
+  const SPAWN_COUNT=[0, 7, 9, 11, 13, 15, 17, 20, 22, 25, 20]; // index = level
+  function wPick(pool){const t=pool.reduce((s,e)=>s+e.w,0);let r=Math.random()*t;for(const e of pool){r-=e.w;if(r<=0)return e.type;}return pool[0].type;}
+  function spawnEntities(lvl){
+    const pool  = EMIX[lvl]||EMIX[1];
+    const count = (SPAWN_COUNT[lvl]||7) + endlessLoop*3;
+   
+    const hpM  = (1 + (lvl-1)*0.13) * (1 + endlessLoop*0.35);
+    const atkBonus = endlessLoop;
+    for(let i=0;i<count;i++){
+      let x=8+Math.floor(Math.random()*(COLS-13)), y=5+Math.floor(Math.random()*(ROWS-9));
+      if(!map[y]||map[y][x]!==0) continue;
+      const type=wPick(pool), base=ESTATS[type]||{hp:4,atk:2};
+      const hp=Math.max(1, Math.round(base.hp*hpM));
+      entities.push({x,y,hp,maxHp:hp,type,atk:base.atk+atkBonus,id:Math.random()});
+    }
+    const bHp=endlessLoop*15, bAtk=endlessLoop*2;
+    if(lvl===4)  entities.push({x:COLS-7,y:ROWS-6,hp:22+bHp,maxHp:22+bHp,type:'miniBoss', atk:5+bAtk,id:'miniBoss'});
+    if(lvl===10) entities.push({x:11,y:7,  hp:50+bHp,maxHp:50+bHp,type:'finalBoss',atk:8+bAtk,id:'finalBoss'});
+  }
+  function spawnPickups(lvl){
+    for(let i=0;i<12+lvl*3;i++){const x=4+Math.floor(Math.random()*(COLS-8)),y=4+Math.floor(Math.random()*(ROWS-8));if(map[y]&&map[y][x]===0)crystals.push({x,y});}
+    for(let i=0;i<Math.max(3,Math.round(lvl/2));i++){const x=5+Math.floor(Math.random()*(COLS-10)),y=5+Math.floor(Math.random()*(ROWS-10));if(map[y]&&map[y][x]===0)potions.push({x,y});}
+  }
+
+  
+  function move(dx,dy){
+    if(gameOver)return; ensureAudio();
+    const nx=player.x+dx,ny=player.y+dy;
+    if(nx<0||nx>=COLS||ny<0||ny>=ROWS||map[ny][nx]===1||map[ny][nx]===2)return;
+    const target=entities.find(e=>e.x===nx&&e.y===ny);
+    if(target){
+      const dmg=target.id==='finalBoss'?3:4;
+      target.hp-=dmg; playHit();
+      spawnDmgNum(nx,ny,'-'+dmg,'#ff6644');
+      spawnHitFx(nx,ny,ENTITY_DEF[entityDefKey(target)]?.disc||0xff4444);
+      if(target.hp<=0){
+        player.kills++;stats.totalKills++;
+        entities.splice(entities.indexOf(target),1);
+        if(target.id==='finalBoss'||target.id==='miniBoss')showMsg(target.id==='finalBoss'?'👾 FINAL BOSS DEFEATED!':'🔥 Mini Boss down!',2000);
+      }
+      checkBadges(); enemyTurn(); renderEntitiesOnly(); return;
+    }
+    player.x=nx;player.y=ny; playMove();
+    for(let i=crystals.length-1;i>=0;i--)if(crystals[i].x===player.x&&crystals[i].y===player.y){player.crystals++;stats.totalCrystals++;crystals.splice(i,1);playPickup();checkBadges();}
+    for(let i=potions.length-1;i>=0;i--)if(potions[i].x===player.x&&potions[i].y===player.y){player.hp=Math.min(player.maxHp,player.hp+6);potions.splice(i,1);playPotion();showMsg('🧪 +6 HP');}
+    if(player.x===window.exitX&&player.y===window.exitY){nextLevel();return;}
+    enemyTurn(); renderEntitiesOnly();
+  }
+
+  function enemyTurn(){
+    turnCount++;
+    entities.forEach(e=>{
+      const dist=Math.abs(e.x-player.x)+Math.abs(e.y-player.y);
+      if(e.type==='scorpion'){
+        if(dist<=4&&(e.x===player.x||e.y===player.y)){dealDmg(e);playRanged();triggerFlash();}
+        else if(dist>4&&turnCount%2===0)tryMove(e);
+        return;
+      }
+      if(e.type==='hawk'||e.type==='bat'){
+        if(dist<=1){dealDmg(e);if(e.type==='bat')e.hp=Math.min(e.maxHp,e.hp+1);playBoss();}
+        else{const dx=Math.sign(player.x-e.x),dy=Math.sign(player.y-e.y);if(!entities.some(o=>o!==e&&o.x===e.x+dx&&o.y===e.y+dy)){e.x+=dx;e.y+=dy;}}
+        return;
+      }
+      if(e.type==='golem'){if(turnCount%3!==0)return;if(dist<=1)dealDmg(e);else if(dist<=10)tryMove(e);return;}
+      if(e.id==='finalBoss'||e.id==='miniBoss'){if(dist<=1){dealDmg(e);playBoss();screenShake();}else if(dist<=18)tryMove(e);return;}
+      if(e.type==='abyssal'||e.type==='shadowWolf'){if(dist>12)return;if(dist<=1)dealDmg(e);else tryMove(e);return;}
+      if(turnCount%2!==0||dist>9)return;
+      if(dist<=1)dealDmg(e);else tryMove(e);
+    });
+    if(player.hp<=0)triggerDeath();
+  }
+
+  function dealDmg(e){
+    player.hp=Math.max(0,player.hp-e.atk);
+    stats.dmgThisLevel++;
+    triggerFlash(); triggerBlurFlash();
+    spawnDmgNum(player.x,player.y,'-'+e.atk,'#ff2222');
+    if(player.hp<=0){
+      const m={wolf:'wolf',shadowWolf:'wolf',scorpion:'scorpion',beetle:'beetle',butterfly:'butterfly',golem:'golem',hawk:'hawk',bat:'bat',abyssal:'abyssal'};
+      lastKiller.type=e.id==='finalBoss'?'boss':e.id==='miniBoss'?'miniboss':m[e.type]||'unknown';
+    }
+  }
+  function tryMove(e){
+    const dx=Math.sign(player.x-e.x),dy=Math.sign(player.y-e.y);
+    for(const [ox,oy] of [[dx,0],[0,dy],[dx,dy]]){
+      const nx=e.x+ox,ny=e.y+oy;
+      if(!map[ny]||map[ny][nx]!==0)continue;
+      if(nx===player.x&&ny===player.y)continue;
+      if(entities.some(o=>o!==e&&o.x===nx&&o.y===ny))continue;
+      e.x=nx;e.y=ny;break;
+    }
+  }
+
+ 
+  function usePulse(){
+    if(gameOver||player.crystals<2){if(player.crystals<2)showMsg('💎 Need 2 crystals!');return;}
+    player.crystals-=2;playPulse();stats.pulseCount++;
+    let hits=0;
+    for(let i=entities.length-1;i>=0;i--){
+      const e=entities[i];
+      if(Math.abs(e.x-player.x)+Math.abs(e.y-player.y)<=3){
+        e.hp-=6;hits++;
+        spawnHitFx(e.x,e.y,0x44aaff,8);
+        if(e.hp<=0){player.kills++;stats.totalKills++;entities.splice(i,1);}
+      }
+    }
+    spawnHitFx(player.x,player.y,0x44ccff,16);
+    showMsg(hits?`⚡ Pulse hit ${hits}!`:'⚡ Nothing in range');
+    checkBadges(); renderEntitiesOnly();
+  }
+
+
+  function spawnHitFx(tx,ty,color,n=6){
+    for(let i=0;i<n;i++){
+      const p=new PIXI.Graphics();
+      p.beginFill(color);p.drawRect(0,0,3,3);p.endFill();
+      p.position.set(tx*TILE+TILE/2+(Math.random()-0.5)*10,ty*TILE+TILE/2+(Math.random()-0.5)*10);
+      p.userData={vx:(Math.random()-0.5)*4.5,vy:(Math.random()-0.5)*4.5-1,life:20};
+      fxLayer.addChild(p);
+    }
+  }
+  function spawnDmgNum(tx,ty,text,color){
+    const el=document.createElement('div'); el.className='dmg-num';
+    el.style.color=color; el.textContent=text;
+  
+    const cv=app.view;
+    const rect=cv.getBoundingClientRect();
+    const scaleX=rect.width/(COLS*TILE), scaleY=rect.height/(ROWS*TILE);
+    const sx=rect.left+(tx*TILE+TILE/2)*scaleX;
+    const sy=rect.top +(ty*TILE+TILE/2)*scaleY;
+    el.style.left=sx+'px'; el.style.top=sy+'px';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),900);
+  }
+  function triggerFlash(){const el=document.getElementById('dmgFlash');el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),105);}
+  function screenShake(){document.body.classList.add('shaking');setTimeout(()=>document.body.classList.remove('shaking'),220);}
+  function showMsg(text,dur=1400){const el=document.getElementById('message');el.textContent=text;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',dur);}
+  function triggerDeath(){
+    gameOver=true;playDeath();
+    saveHS(calcScore()); updateHSDisplay();
+    const dm=getDeathMsg();
+    document.getElementById('deathIcon').textContent=dm.icon;
+    document.getElementById('deathMsg').textContent=dm.line;
+    document.getElementById('deathReason').textContent=dm.sub;
+    renderBadgesIn('deathBadges');
+    document.getElementById('gameOverScreen').style.display='flex';
+  }
+
+  
+  function applyTheme(lvl){
+    document.body.className='lvl'+Math.min(lvl,10);
+    app.renderer.backgroundColor=THEMES[Math.min(lvl,10)]?.bg??0x0b1a0b;
+    applyLevelFilter(lvl);
+  }
+  function nextLevel(){
+    checkGhost();
+    saveHS(calcScore()); updateHSDisplay();
+    if(currentLevel>=MAX_LEVELS){
+      if(endlessLoop>0){
+     
+        endlessLoop++;
+        currentLevel=1;
+        document.getElementById('loopNum').textContent=endlessLoop;
+        showMsg(`🔁 LOOP ${endlessLoop} — enemies are ${Math.round(endlessLoop*35)}% harder!`,2500);
+        playLevelClear();applyTheme(1);clearEnvParticles();
+        showLevelIntro(1,()=>{buildTileTex(1);generateMap(1);player.hp=Math.min(player.maxHp,player.hp+5);player.crystals+=3;renderAll();});
+        return;
+      }
+     
+      gameOver=true;playFinalWin();tryBadge('vibeSentinel');
+      saveHS(calcScore());
+      document.getElementById('winMsg').textContent=`Score: ${calcScore()} · Kills: ${player.kills} · Crystals: ${player.crystals}`;
+      document.getElementById('winHs').textContent=`Personal Best: ${getHS().toLocaleString()}`;
+      renderBadgesIn('winBadges');
+      document.getElementById('winScreen').style.display='flex';return;
+    }
+    playLevelClear();currentLevel++;checkBadges();applyTheme(currentLevel);
+    clearEnvParticles();
+    showLevelIntro(currentLevel,()=>{
+      buildTileTex(currentLevel);generateMap(currentLevel);
+      player.hp=Math.min(player.maxHp,player.hp+5);player.crystals+=3;
+      renderAll();
+    });
+  }
+
+  function startEndless(){
+    document.getElementById('winScreen').style.display='none';
+    endlessLoop=1; gameOver=false; currentLevel=1;
+    player={...player,x:3,y:3,hp:player.maxHp,crystals:5,kills:player.kills};
+    entities=[];crystals=[];potions=[];turnCount=0;
+    document.getElementById('loopBadge').style.display='block';
+    document.getElementById('loopNum').textContent=1;
+    applyTheme(1);buildTileTex(1);generateMap(1);renderAll();
+    showMsg('🔁 Endless Mode — the Grove never rests!',2500);
+  }
+
+
+  function setupPortal(){
+    try{if(typeof initVibeJamPortals==='function')initVibeJamPortals({scene:null,getPlayer:()=>({position:{x:0,y:0,z:0}}),spawnPoint:{x:0,y:0,z:0},exitPosition:{x:0,y:0,z:0}});}catch(e){console.warn('[VS] Portal:',e.message);}
+    if(FROM_PORTAL&&REF_URL){const ref=REF_URL.replace(/^https?:\/\//,'').split('/')[0];document.getElementById('portalRef').textContent=ref;document.getElementById('portalBanner').style.display='block';setTimeout(()=>document.getElementById('portalBanner').style.display='none',5000);}
+  }
+  function flyToPortal(){location.href='https://vibej.am/portal/2026?'+new URLSearchParams({username:player.name,color:'%2344ff88',speed:5,hp:Math.round((player.hp/player.maxHp)*100),ref:location.hostname});}
+
+  
+  function resetGame(){
+    gameOver=false;currentLevel=1;lastKiller={type:'unknown'};endlessLoop=0;
+    player={...player,x:3,y:3,hp:10,maxHp:10,crystals:3,kills:0};
+    stats.totalKills=0;stats.totalCrystals=0;stats.pulseCount=0;stats.dmgThisLevel=0;
+    earnedBadges.clear();
+    document.getElementById('badgeStrip').innerHTML='<span style="font-size:11px;color:rgba(255,255,255,0.2)">None yet…</span>';
+    document.getElementById('loopBadge').style.display='none';
+    entities=[];crystals=[];potions=[];turnCount=0;
+    document.getElementById('gameOverScreen').style.display='none';
+    document.getElementById('winScreen').style.display='none';
+    clearEnvParticles();
+    applyTheme(1);buildTileTex(1);generateMap(1);renderAll();
+    updateHSDisplay();
+  }
+
+  let selChar=0;
+  function startCharSelect(){
+    document.getElementById('startScreen').style.display='none';
+    document.getElementById('charScreen').style.display='flex';
+    const grid=document.getElementById('charOptions');grid.innerHTML='';
+    ENTITY_DEF.player.emoji.forEach((e,i)=>{
+      const d=document.createElement('div');d.className='char-opt'+(i===0?' selected':'');d.textContent=e;
+      d.onclick=()=>{document.querySelectorAll('.char-opt').forEach(x=>x.classList.remove('selected'));d.classList.add('selected');selChar=i;};
+      grid.appendChild(d);
+    });selChar=0;
+  }
+  function startGame(){
+    const n=document.getElementById('playerNameInput').value.trim();
+    player.name=n||PNAME||'Sentinel';player.charIdx=selChar;
+    document.getElementById('charScreen').style.display='none';
+    ensureAudio();initAudioFiles();setupPortal();applyTheme(1);
+    buildTileTex(1);generateMap(1);renderAll();resizePixi();
+    updateHSDisplay();
+    console.log('%c Vibe Sentinel ready!','color:#aaff88;font-size:15px');
+  }
+  window.addEventListener('load',()=>{if(FROM_PORTAL){if(PNAME)document.getElementById('playerNameInput').value=PNAME;startCharSelect();setupPortal();}});
+
+
+  window.addEventListener('keydown',e=>{
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();
+    if(gameOver)return;
+    if(['ArrowLeft','a','A'].includes(e.key))move(-1,0);
+    if(['ArrowRight','d','D'].includes(e.key))move(1,0);
+    if(['ArrowUp','w','W'].includes(e.key))move(0,-1);
+    if(['ArrowDown','s','S'].includes(e.key))move(0,1);
+    if(e.key==='q'||e.key==='Q')usePulse();
+    if(e.key===' '||e.key==='Enter'){enemyTurn();renderEntitiesOnly();}
+  });
+  function bindMob(id,fn){const el=document.getElementById(id);if(!el)return;el.addEventListener('touchstart',e=>{e.preventDefault();fn();},{passive:false});el.addEventListener('click',fn);}
+  bindMob('mb-up',()=>move(0,-1));bindMob('mb-down',()=>move(0,1));
+  bindMob('mb-left',()=>move(-1,0));bindMob('mb-right',()=>move(1,0));
+  bindMob('mb-q',()=>usePulse());bindMob('mb-wait',()=>{enemyTurn();renderEntitiesOnly();});
+
+
+  app.ticker.add(delta=>{
+    // Ambient weather particles — the "soul" of each level
+    if(!gameOver) tickEnvParticles(delta, Math.min(currentLevel,10));
+
+   
+    if(blurDecay>0){
+      blurDecay=Math.max(0, blurDecay-0.8*delta);
+      blurFilter.blur=blurDecay;
+    }
+
+   
+    exitPulseT+=delta*0.045;
+    if(exitSprite)exitSprite.alpha=0.62+0.38*Math.sin(exitPulseT);
+
+   
+    for(let i=fxLayer.children.length-1;i>=0;i--){
+      const p=fxLayer.children[i];if(!p.userData)continue;
+      p.x+=p.userData.vx;p.y+=p.userData.vy;p.userData.vy+=0.2;p.userData.life-=1;
+      p.alpha=p.userData.life/20;
+      if(p.userData.life<=0){fxLayer.removeChild(p);p.destroy();}
+    }
+
+    
+    try{if(typeof animateVibeJamPortals==='function')animateVibeJamPortals();}catch(_){}
+  });
+
+ 
+  const OP = document.getElementById('overlayParticles');
+  const OC = OP.getContext('2d');
+  let opPs = [];     
+  let opMode = 'menu';  
+
+  const OP_COLORS = {
+    1:'#44ff88', 2:'#cc88ff', 3:'#ff7755', 4:'#44ddff',
+    5:'#88eeff', 6:'#999999', 7:'#ffee44', 8:'#ff2255',
+    9:'#dd44ff', 10:'#ffdd00',
+  };
+ 
+  
+  const OP_ALT = {
+    1:'#88ffaa', 2:'#ffaaff', 3:'#ff9944', 4:'#aaddff',
+    5:'#ffffff', 6:'#555555', 7:'#ffcc00', 8:'#ff5577',
+    9:'#aa00ff', 10:'#ff9900',
+  };
+
+  function resizeOP(){
+    OP.width  = window.innerWidth;
+    OP.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeOP);
+  resizeOP();
+
+  function getPanelWidth(){
+    
+    return { left:200, right:180 };
+  }
+
+  function makeOPParticle(x, y){
+    const lvl  = Math.min(currentLevel||1, 10);
+    const col  = Math.random()<0.6 ? OP_COLORS[lvl] : OP_ALT[lvl];
+    const r    = 2.5 + Math.random()*4.5;
+    const vy   = -(0.5 + Math.random()*0.9);  // always float upward
+    return {
+      x, y, r, col,
+      vx: (Math.random()-0.5)*0.5,
+      vy,
+      alpha: 0,
+      targetAlpha: 0.55 + Math.random()*0.35,
+      life: 0,
+      maxLife: 140 + Math.random()*180,
+      wobble: Math.random()*Math.PI*2,
+      wSpeed: 0.015 + Math.random()*0.025,
+    };
+  }
+
+  function spawnOPParticle(){
+    const w = OP.width, h = OP.height;
+    const panels = getPanelWidth();
+
+    if(opMode === 'menu'){
+      // Full screen spawn at bottom
+      return makeOPParticle(Math.random()*w, h + 10);
+    } else {
+      // Game mode: only spawn in side strip columns
+      const side = Math.random() < 0.5 ? 'left' : 'right';
+      let x;
+      if(side === 'left'){
+        x = Math.random() * panels.left;
+      } else {
+        x = (w - panels.right) + Math.random() * panels.right;
+      }
+      return makeOPParticle(x, h + 10);
+    }
+  }
+
+  let opRafId = null;
+  function tickOP(){
+    OC.clearRect(0, 0, OP.width, OP.height);
+    const lvl = Math.min(currentLevel||1, 10);
+    const maxPts = opMode==='menu' ? 80 : 40;
+
+    
+    if(opPs.length < maxPts && Math.random() < (opMode==='menu'?0.7:0.45))
+      opPs.push(spawnOPParticle());
+
+    
+    opPs = opPs.filter(p => {
+      p.life++;
+      p.wobble += p.wSpeed;
+      p.x += p.vx + Math.sin(p.wobble) * 0.4;
+      p.y += p.vy;
+
+     
+      const frac = p.life / p.maxLife;
+      if      (frac < 0.12) p.alpha = (frac/0.12) * p.targetAlpha;
+      else if (frac > 0.75) p.alpha = ((1-frac)/0.25) * p.targetAlpha;
+      else                  p.alpha = p.targetAlpha;
+
+      if(p.life >= p.maxLife || p.y < -20) return false;
+
+      
+      OC.save();
+
+     
+      const grd = OC.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r*3.2);
+      grd.addColorStop(0,   hexToRgba(p.col, p.alpha * 0.8));
+      grd.addColorStop(0.5, hexToRgba(p.col, p.alpha * 0.25));
+      grd.addColorStop(1,   hexToRgba(p.col, 0));
+      OC.beginPath();
+      OC.arc(p.x, p.y, p.r*3.2, 0, Math.PI*2);
+      OC.fillStyle = grd;
+      OC.fill();
+
+      
+      OC.globalAlpha = Math.min(1, p.alpha * 1.4);
+      OC.shadowBlur   = p.r * 6;
+      OC.shadowColor  = p.col;
+      OC.beginPath();
+      OC.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      OC.fillStyle = p.col;
+      OC.fill();
+
+      OC.restore();
+      return true;
+    });
+
+    opRafId = requestAnimationFrame(tickOP);
+  }
+
+  function hexToRgba(hex, a){
+    const r=parseInt(hex.slice(1,3),16),
+          g=parseInt(hex.slice(3,5),16),
+          b=parseInt(hex.slice(5,7),16);
+    return `rgba(${r},${g},${b},${a.toFixed(3)})`;
+  }
+
+  
+  function initOP(){
+    opMode = 'menu';
+    opPs   = [];
+    tickOP();
+  }
+
+
+  function opToGameMode(){ opMode='game'; opPs=[]; }
+ 
+  function opToMenuMode(){ opMode='menu'; opPs=[]; }
+
+
+  const _origStartGame = startGame;
+  startGame = function(){
+    opToGameMode();
+    _origStartGame();
+  };
+
+  const _origResetGame = resetGame;
+  resetGame = function(){
+    opToGameMode();  
+    _origResetGame();
+  };
+
+
+  window.addEventListener('load', ()=>{
+    initOP();
+    updateHSDisplay();
+    if(FROM_PORTAL){ opToGameMode(); }
+  });
+
+  </script>
+</body>
+</html>
